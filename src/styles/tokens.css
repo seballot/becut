@@ -1,0 +1,25 @@
+:root {
+  /* Palette drawn from the document's own artwork: deep indigo ground,
+     magenta accents, saffron highlights, and a warm paper white. */
+  --ink: #1b1a2e;
+  --ink-soft: #4a4763;
+  --ink-faint: #88869c;
+  --paper: #fffdf8;
+  --paper-warm: #f7f1e6;
+  --indigo: #2f2a63;
+  --indigo-deep: #221e49;
+  --magenta: #b03a7a;
+  --saffron: #e9b23c;
+  --teal: #2f7d7a;
+
+  --accent: var(--indigo);
+  --accent-warm: var(--saffron);
+
+  --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --body: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --measure: 32rem;
+  --page-margin-x: 20mm;
+  --page-margin-y: 22mm;
+}

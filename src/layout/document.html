@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>{{TITLE}}</title>
+  <meta name="author" content="{{RUNNING_TITLE}}">
+  {{CSS}}
+  <script>
+    // The polyfill auto-runs on DOMContentLoaded; `after` is where pagination
+    // completion is signalled to the PDF step.
+    window.__becutState = 'pending';
+    window.PagedConfig = {
+      auto: true,
+      after: () => {
+        const pages = document.querySelectorAll('.pagedjs_page').length;
+        window.__becutState = 'rendered';
+        window.__becutPages = pages;
+        document.documentElement.dataset.becutPages = String(pages);
+        document.dispatchEvent(new Event('becut:rendered'));
+      },
+    };
+  </script>
+  <script src="/public/paged.polyfill.js"></script>
+</head>
+<body>
+  <div id="document">
+    <section class="sheet sheet--cover">
+      {{COVER}}
+    </section>
+    <section class="sheet sheet--toc">
+      {{TOC}}
+    </section>
+    <main class="sheet sheet--body">
+      {{BODY}}
+    </main>
+  </div>
+</body>
+</html>

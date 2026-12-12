@@ -1,0 +1,56 @@
+/* Screen-only chrome around the paged preview. Never part of the PDF. */
+
+body {
+  background: #dedbd3;
+  padding: 0 0 24mm;
+}
+
+#document {
+  display: block;
+}
+
+.pagedjs_pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8mm;
+}
+
+.pagedjs_page {
+  box-shadow: 0 1mm 3mm rgba(27, 26, 46, 0.18);
+}
+
+/* Dev-only guide: shows the body text block edges. */
+@media (min-width: 1000px) {
+  .becut-debug .pagedjs_page_content::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    outline: 0.5pt dashed rgba(176, 58, 122, 0.35);
+    pointer-events: none;
+  }
+}
+
+/* A live-reload banner so it is obvious the preview re-rendered. */
+.becut-status {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  gap: 4mm;
+  align-items: center;
+  padding: 2mm 4mm;
+  font: 11px/1.4 ui-monospace, monospace;
+  color: #fffdf8;
+  background: rgba(34, 30, 73, 0.94);
+}
+
+.becut-status[data-state="error"] {
+  background: #8d1f3f;
+}
+
+.becut-status__pages {
+  font-weight: 700;
+}

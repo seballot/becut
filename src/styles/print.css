@@ -1,0 +1,527 @@
+@import url("./fonts.css");
+@import url("./tokens.css");
+
+/* ---------- Pages ---------- */
+
+@page {
+  size: A4;
+  margin: var(--page-margin-y) var(--page-margin-x);
+}
+
+@page cover {
+  margin: 0;
+}
+
+@page frontmatter {
+  margin: var(--page-margin-y) var(--page-margin-x);
+}
+
+/* The body is the only place that carries folios and running heads. */
+@page main {
+  margin: var(--page-margin-y) var(--page-margin-x) 24mm;
+
+  @bottom-center {
+    content: counter(page);
+    font-family: var(--body);
+    font-size: 9pt;
+    color: var(--ink-faint);
+    letter-spacing: 0.06em;
+    padding-top: 4mm;
+  }
+
+  @top-left {
+    content: string(section);
+    font-family: var(--body);
+    font-size: 7.5pt;
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding-bottom: 4mm;
+  }
+}
+
+@page main:first {
+  @top-left {
+    content: none;
+  }
+}
+
+/* ---------- Root ---------- */
+
+html {
+  font-family: var(--body);
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: var(--ink);
+  background: #e8e6e0;
+}
+
+body {
+  margin: 0;
+}
+
+/* Paged.js paints these; on screen they get a shadow through preview.css. */
+.pagedjs_page {
+  background: var(--paper);
+}
+
+.pagedjs_page_content {
+  /* Full-height flex so vertical rhythm at the page bottom stays predictable. */
+  height: 100%;
+}
+
+/* ---------- Cover ---------- */
+
+.sheet--cover {
+  page: cover;
+  break-after: page;
+}
+
+.cover {
+  box-sizing: border-box;
+  height: 297mm;
+  width: 210mm;
+  padding: 26mm 22mm 20mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 85% 0%, rgba(176, 58, 122, 0.18), transparent 62%),
+    radial-gradient(90% 70% at 0% 100%, rgba(233, 178, 60, 0.16), transparent 60%),
+    var(--paper);
+}
+
+/* Engraved frame, echoing the logo's linocut edges. */
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 12mm;
+  border: 1px solid rgba(47, 42, 99, 0.28);
+  pointer-events: none;
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 14mm;
+  border: 0.4pt solid rgba(47, 42, 99, 0.12);
+  pointer-events: none;
+}
+
+.cover__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.cover__logo {
+  width: 34mm;
+  height: auto;
+  margin: 0 auto 10mm;
+  display: block;
+  /* The supplied artwork is black-on-white rather than transparent; multiply
+     blends the white square into the paper so only the stamp shows. */
+  mix-blend-mode: multiply;
+}
+
+.cover__eyebrow {
+  margin: 0 0 6mm;
+  text-align: center;
+  font-size: 8pt;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--magenta);
+}
+
+.cover__title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 40pt;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: var(--indigo-deep);
+}
+
+.cover__association {
+  margin: 5mm auto 0;
+  max-width: 125mm;
+  text-align: center;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 15pt;
+  line-height: 1.3;
+  color: var(--indigo);
+  text-wrap: balance;
+}
+
+.cover__rule {
+  width: 26mm;
+  height: 0;
+  margin: 11mm auto;
+  border-top: 2pt solid var(--saffron);
+}
+
+.cover__label {
+  margin: 0 0 3mm;
+  text-align: center;
+  font-size: 7.5pt;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.cover__authors {
+  margin: 0 auto;
+  max-width: 130mm;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2mm 0;
+  font-family: var(--display);
+  font-size: 12pt;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cover__author:not(:last-child)::after {
+  content: "·";
+  margin: 0 3mm;
+  color: var(--saffron);
+}
+
+.cover__contacts {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 6mm 0 0;
+  border-top: 0.5pt solid rgba(47, 42, 99, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5mm;
+  font-size: 9pt;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+}
+
+.cover__contact--email {
+  font-weight: 600;
+  color: var(--indigo);
+}
+
+.cover__contact--site {
+  color: var(--magenta);
+}
+
+/* ---------- Sommaire ---------- */
+
+.toc__title {
+  font-size: 21pt;
+  font-weight: 900;
+  margin: 0 0 8mm;
+  padding-bottom: 3mm;
+  border-bottom: 1.5pt solid var(--saffron);
+}
+
+.toc {
+}
+
+/* The section itself starts the page; the list must not add a second break. */
+.sheet--toc {
+  page: frontmatter;
+  break-after: page;
+}
+.toc__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc__item {
+  break-inside: avoid;
+  margin-bottom: 2.4mm;
+}
+
+.toc__item a {
+  display: flex;
+  align-items: baseline;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* The label is the flex container so its ::after can absorb the free space
+   and draw the dotted leader up to the folio. */
+.toc__label {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 2mm;
+  min-width: 0;
+}
+
+.toc__label::after {
+  content: "";
+  flex: 1;
+  border-bottom: 0.5pt dotted rgba(47, 42, 99, 0.35);
+  transform: translateY(-0.6mm);
+}
+
+.toc__item a::after {
+  content: target-counter(attr(href), page);
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 9pt;
+  color: var(--ink-soft);
+}
+
+.toc__item--h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 11.5pt;
+  margin-top: 5mm;
+  color: var(--indigo-deep);
+}
+
+.toc__item--h2:first-child {
+  margin-top: 0;
+}
+
+.toc__item--h3 {
+  font-size: 9.5pt;
+  padding-left: 5mm;
+  color: var(--ink-soft);
+}
+
+.toc__item--h3 .toc__label::after {
+  opacity: 0.55;
+}
+
+.toc__item--h4 {
+  font-size: 8.5pt;
+  padding-left: 10mm;
+  color: var(--ink-faint);
+}
+
+.toc__item--h4 .toc__label::after {
+  opacity: 0.4;
+}
+
+/* ---------- Body ---------- */
+
+.sheet--body {
+  page: main;
+}
+
+.chapter,
+.sheet--body > h2 {
+  break-before: page;
+}
+
+/* First h2 right after the TOC shouldn't create a blank page. */
+.sheet--body > h2:first-of-type {
+  break-before: page;
+}
+
+/* Level-3 headings listed in the config start a new page, e.g. the budget. */
+.heading--break {
+  break-before: page;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-family: var(--display);
+  color: var(--indigo-deep);
+  break-after: avoid;
+  break-inside: avoid;
+}
+
+h2 {
+  font-size: 21pt;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0 0 6mm;
+  padding-bottom: 3mm;
+  border-bottom: 1.5pt solid var(--saffron);
+  string-set: section content(text);
+}
+
+h3 {
+  font-size: 13.5pt;
+  font-weight: 600;
+  margin: 8mm 0 3mm;
+  color: var(--indigo);
+}
+
+h4 {
+  font-size: 11pt;
+  font-weight: 600;
+  margin: 6mm 0 2mm;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+
+h5 {
+  font-size: 10pt;
+  font-weight: 600;
+  font-style: italic;
+  margin: 4mm 0 1.5mm;
+  color: var(--ink-soft);
+}
+
+p {
+  margin: 0 0 3.2mm;
+  text-align: justify;
+  hyphens: auto;
+  orphans: 2;
+  widows: 2;
+}
+
+strong {
+  font-weight: 600;
+  color: var(--indigo-deep);
+}
+
+a {
+  color: var(--magenta);
+  text-decoration: none;
+}
+
+ul,
+ol {
+  margin: 0 0 3.5mm;
+  padding-left: 6mm;
+}
+
+li {
+  margin-bottom: 1.4mm;
+  break-inside: avoid;
+}
+
+li::marker {
+  color: var(--magenta);
+}
+
+blockquote {
+  margin: 4mm 0;
+  padding: 0 0 0 5mm;
+  border-left: 2pt solid var(--saffron);
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+hr {
+  border: 0;
+  border-top: 0.5pt solid rgba(47, 42, 99, 0.2);
+  margin: 6mm 0;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 9pt;
+}
+
+/* ---------- Images ---------- */
+
+.figure {
+  margin: 5mm 0;
+  break-inside: avoid;
+  text-align: center;
+}
+
+/* Keep the credits above an image and the description below it on the same
+   page as the image, otherwise artist blocks break in confusing places. */
+p:has(+ .figure) {
+  break-after: avoid;
+}
+
+.figure + p {
+  break-before: avoid;
+}
+
+.figure + h3,
+.figure + h4,
+.figure + h5 {
+  break-before: auto;
+}
+
+.figure img {
+  display: block;
+  /* Ratio-driven width comes from the extraction manifest; the height cap
+     keeps a tall portrait from monopolising a whole page. */
+  width: var(--figure-width, 100%);
+  max-width: 100%;
+  max-height: 190mm;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 1mm;
+  object-fit: contain;
+}
+
+.figure figcaption {
+  margin-top: 2mm;
+  font-size: 8.5pt;
+  font-style: italic;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+/* Images without a caption still get the figure box. */
+.sheet--body img {
+  max-width: 100%;
+  max-height: 190mm;
+  height: auto;
+}
+
+/* ---------- Tables ---------- */
+
+.table-wrap {
+  margin: 4mm 0 5mm;
+  break-inside: avoid;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+
+thead {
+  display: table-header-group;
+}
+
+th {
+  font-family: var(--body);
+  font-weight: 600;
+  font-size: 8pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--indigo);
+  text-align: left;
+  padding: 2mm 2.5mm;
+  border-bottom: 1pt solid var(--indigo);
+}
+
+td {
+  padding: 1.8mm 2.5mm;
+  border-bottom: 0.4pt solid rgba(47, 42, 99, 0.14);
+  vertical-align: top;
+}
+
+tbody tr:nth-child(even) {
+  background: rgba(47, 42, 99, 0.03);
+}
+
+/* Right-aligned numeric columns read much better in the budget tables. */
+td:last-child,
+th:last-child {
+  font-variant-numeric: tabular-nums;
+}

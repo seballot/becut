@@ -1,0 +1,25 @@
+{
+  "name": "becut",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Programme d'activité 2027 - génération PDF financeurs depuis le markdown Google Drive",
+  "scripts": {
+    "sync": "node src/sync.mjs",
+    "sync:dry": "node src/sync.mjs --dry-run",
+    "dev": "node src/server.mjs",
+    "build": "node src/build.mjs && node src/pdf.mjs",
+    "build:html": "node src/build.mjs",
+    "fonts": "node scripts/fetch-fonts.mjs",
+    "seed": "node scripts/seed-local.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "^14.1.0",
+    "pagedjs": "^0.4.3",
+    "playwright": "^1.49.0",
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "chokidar": "^4.0.1"
+  }
+}
