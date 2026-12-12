@@ -18,11 +18,25 @@
     "unescape": ["\\*", "\\!", "\\&", "\\+", "\\-", "\\.", "\\:", "\\="],
     "skipImageCaptionsMatching": ["^Visuel\\s*[—\\-]\\s*diapositive\\s+\\d+\\s*$"]
   },
+  "cover": {
+    "association": "Association « ça casse pas quatre pattes à un bécut »",
+    "authors": [
+      "Mariette Charreyre",
+      "Madeleine D'Ornano",
+      "Sebastian Castro",
+      "Clara Bernadet"
+    ],
+    "contacts": [
+      { "type": "email", "value": "collectif.becut@proton.me" },
+      { "type": "site", "value": "https://becut.fr" },
+      { "type": "phone", "value": "07 83 03 74 81 - 06 61 26 38 49" }
+    ],
+    "logo": "assets/images/cover-logo-13.png"
+  },
   "document": {
     "title": "Programme d'activité 2027",
     "association": "Ça casse pas quatre pattes à un bécut",
     "year": "2027",
-    "eyebrow": "Association loi 1901 · Haute Lande",
     "authorsLabel": "Document rédigé par",
     "tocLevels": [2, 3],
     "pageBreakOnHeadings": ["Budget et politique tarifaire"],

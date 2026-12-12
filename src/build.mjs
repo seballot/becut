@@ -11,65 +11,18 @@ import {
   removeTocMarker,
   renderBody,
   splitCover,
+  parseCoverTitle,
 } from './markdown-source.mjs';
 
 /* ---------- Cover ---------- */
 
-/** The cover is authored in the markdown itself; this only reflows it. */
-function parseCover(markdown) {
-  const titles = [];
-  const contacts = [];
-  const prose = [];
-  let logo = null;
-
-  for (const line of markdown.split('\n')) {
-    const heading = line.match(/^#\s+(.*)$/);
-    if (heading) {
-      titles.push(heading[1].replace(/\u00a0/g, ' ').trim());
-      continue;
-    }
-
-    const image = line.match(/!\[[^\]]*\]\(([^)]+)\)/);
-    if (image) {
-      logo = image[1];
-      continue;
-    }
-
-    if (!line.trim() || line.trim() === '\u00a0') continue;
-
-    const email = line.match(/^\[([^\]]+)\]\(mailto:[^)]+\)/);
-    if (email) {
-      contacts.push({ type: 'email', value: email[1] });
-      continue;
-    }
-
-    const site = line.match(/^\[([^\]]+)\]\(https?:/);
-    if (site) {
-      contacts.push({ type: 'site', value: site[1].replace(/\\/g, '') });
-      continue;
-    }
-
-    if (/^[\d\s+\-–—·]+$/.test(line)) {
-      contacts.push({ type: 'phone', value: line.trim() });
-      continue;
-    }
-
-    prose.push(line.trim());
-  }
-
-  return { titles, contacts, prose, logo };
-}
-
 function renderCover(coverMarkdown, config) {
-  const { titles, contacts, prose, logo } = parseCover(coverMarkdown);
-  const [title = config.document.title, association = config.document.association] = titles;
-
-  const authorLine = prose.find((line) => /^Par\s/i.test(line)) ?? '';
-  const authors = authorLine
-    .replace(/^Par\s+/i, '')
-    .replace(/\s+et\s+/i, ', ')
-    .split(/,\s*/)
-    .filter(Boolean);
+  const cover = config.cover ?? {};
+  const title = parseCoverTitle(coverMarkdown) ?? config.document.title;
+  const association = cover.association ?? config.document.association;
+  const authors = cover.authors ?? [];
+  const contacts = cover.contacts ?? [];
+  const logo = cover.logo ?? null;
 
   const contactLine = contacts
     .map((c) => `<li class="cover__contact cover__contact--${c.type}">${c.value}</li>`)
@@ -83,7 +36,6 @@ function renderCover(coverMarkdown, config) {
   <section class="cover">
     <div class="cover__inner">
       ${logo ? `<img class="cover__logo" src="${logo}" alt="">` : ''}
-      <p class="cover__eyebrow">${config.document.eyebrow ?? ''}</p>
       <h1 class="cover__title">${title}</h1>
       <p class="cover__association">${association}</p>
       <div class="cover__rule" aria-hidden="true"></div>

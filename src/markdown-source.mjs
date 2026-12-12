@@ -45,7 +45,7 @@ export function imageCaptionVisible(alt, patterns = []) {
 
 /* ---------- Structure ---------- */
 
-/** Everything before the first content `## ` is cover material. */
+/** Everything before the first content `## ` is cover material (expected: a single `#` title). */
 export function splitCover(markdown) {
   const lines = markdown.split('\n');
   const index = lines.findIndex((line) => /^##\s/.test(line));
@@ -53,6 +53,15 @@ export function splitCover(markdown) {
     cover: (index === -1 ? markdown : lines.slice(0, index).join('\n')).trim(),
     body: index === -1 ? '' : lines.slice(index).join('\n'),
   };
+}
+
+/** Title from the lone `#` line in the cover block (Drive doc). */
+export function parseCoverTitle(coverMarkdown) {
+  for (const line of coverMarkdown.split('\n')) {
+    const match = line.match(/^#\s+(.*)$/);
+    if (match) return match[1].replace(/\u00a0/g, ' ').trim();
+  }
+  return null;
 }
 
 /**
@@ -107,14 +116,13 @@ export function assignHeadingIds(tokens, levels, breakHeadings = []) {
 /* ---------- Rendering ---------- */
 
 /** Renderer tweaks: figures with ratio-driven sizing, wrapped tables. */
-export function layoutPlugins(imageMeta = {}, overrides = {}, captionSkipPatterns = []) {
+export function layoutPlugins(imageMeta = {}, overrides = {}) {
   return (md) => {
     // Just the image here: turning it into a <figure> needs the paragraph
     // context, which is handled once the document is rendered.
-    md.renderer.rules.image = (tokens, idx, options, env, self) => {
+    md.renderer.rules.image = (tokens, idx) => {
       const token = tokens[idx];
       const src = token.attrGet('src') ?? '';
-      const alt = self.renderInlineAsText(token.children, options, env);
       const name = src.split('/').pop()?.replace(/\.[a-z]+$/i, '') ?? '';
 
       const { width, className } = imageLayout(imageMeta[name], overrides);
@@ -129,13 +137,9 @@ export function layoutPlugins(imageMeta = {}, overrides = {}, captionSkipPattern
         .join(';');
       const styleAttr = style ? ` style="${style}"` : '';
 
-      const showCaption = imageCaptionVisible(alt, captionSkipPatterns);
-      const imgAlt = showCaption ? alt : '';
-      const img = `<img src="${src}" alt="${md.utils.escapeHtml(imgAlt)}" data-image="${name}">`;
+      const img = `<img src="${src}" alt="" data-image="${name}">`;
       const figureClass = ['figure', className].filter(Boolean).join(' ');
-      return `<figure class="${figureClass}"${styleAttr}>${img}${
-        showCaption ? `<figcaption>${md.utils.escapeHtml(alt)}</figcaption>` : ''
-      }</figure>`;
+      return `<figure class="${figureClass}"${styleAttr}>${img}</figure>`;
     };
 
     md.renderer.rules.table_open = () => '<div class="table-wrap"><table>';
@@ -175,19 +179,76 @@ export function imageLayout(meta, overrides = {}) {
  * then gather consecutive figures: pictures placed next to each other in the
  * document read as a series, and CSS lays them out side by side.
  */
-/** One band block under « Groupes au programme »: bold title, lineup, photo, pitch. */
-const ARTIST_CARD_BLOCK =
-  /<p><strong>[\s\S]*?<\/strong><\/p>\s*<p>[\s\S]*?<\/p>\s*<figure class="figure[^"]*"[\s\S]*?<\/figure>\s*<p>[\s\S]*?<\/p>/g;
-
 function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function stripTags(html) {
+  return html.replace(/<[^>]+>/g, '').trim();
+}
+
+const TABLE_WRAP_RE = /<div class="table-wrap">\s*<table>[\s\S]*?<\/table>\s*<\/div>/i;
+
+function parseHtmlTableRows(tableHtml) {
+  const rows = [];
+  for (const rowMatch of tableHtml.matchAll(/<tr>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...rowMatch[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((m) => m[1].trim());
+    if (cells.length) rows.push(cells);
+  }
+  return rows;
+}
+
+function isHeaderRow(cells) {
+  const joined = cells.map((c) => stripTags(c).toLowerCase()).join(' ');
+  return /horaire|activité|lieu|photo|groupe|musicien|présentation|jour/.test(joined);
+}
+
+function tableCellToParagraph(cellHtml) {
+  const trimmed = cellHtml.trim();
+  if (!trimmed) return '';
+  if (/^<p[\s>]/i.test(trimmed)) return trimmed;
+  const text = stripTags(trimmed);
+  return text ? `<p>${escapeHtml(text)}</p>` : '';
+}
+
+function tablePhotoToFigure(cellHtml, imageMeta, overrides) {
+  const imgMatch = cellHtml.match(/<img\b[^>]*>/i);
+  if (!imgMatch) return '';
+  const src = imgMatch[0].match(/\bsrc="([^"]+)"/i)?.[1] ?? '';
+  const alt = imgMatch[0].match(/\balt="([^"]*)"/i)?.[1] ?? '';
+  const name = src.split('/').pop()?.replace(/\.[a-z]+$/i, '') ?? '';
+  const { width, className } = imageLayout(imageMeta[name], overrides);
+  const ratio = imageMeta[name]?.ratio;
+  const style = [
+    width ? `--figure-width:${width}` : '',
+    ratio ? `--figure-ratio:${ratio}` : '',
+  ]
+    .filter(Boolean)
+    .join(';');
+  const styleAttr = style ? ` style="${style}"` : '';
+  const figureClass = ['figure', 'figure--portrait', className].filter(Boolean).join(' ');
+  const img = `<img src="${src}" alt="${escapeHtml(alt)}" data-image="${name}">`;
+  return `<figure class="${figureClass}"${styleAttr}>${img}</figure>`;
+}
+
+function buildScheduleSlotRows(rows) {
+  return rows
+    .map(
+      (row) =>
+        '<tr>' +
+        `<td class="schedule-time">${row.time}</td>` +
+        `<td class="schedule-event">${row.event}</td>` +
+        `<td class="schedule-place">${row.place}</td>` +
+        '</tr>',
+    )
+    .join('\n');
+}
+
 /**
- * Horizontal artist cards (thumbnail left, text right) inside configured h4
- * sections — markdown stays a simple title / lineup / image / description stack.
+ * Under configured h4 sections: one markdown table
+ * Photo | Groupe | Musicien·nes | Présentation (header row skipped).
  */
-export function wrapArtistCards(html, sectionTitles = []) {
+export function wrapArtistCardSections(html, sectionTitles = [], imageMeta = {}, overrides = {}) {
   if (!sectionTitles.length) return html;
 
   let output = html;
@@ -198,48 +259,66 @@ export function wrapArtistCards(html, sectionTitles = []) {
       'i',
     );
     output = output.replace(sectionRe, (match, heading, body) => {
-      const wrapped = body.replace(ARTIST_CARD_BLOCK, (block) => {
-        const parts = block.trim().match(
-          /^(<p><strong>[\s\S]*?<\/strong><\/p>)\s*(<p>[\s\S]*?<\/p>)\s*(<figure[\s\S]*?<\/figure>)\s*(<p>[\s\S]*?<\/p>)$/,
-        );
-        if (!parts) return block;
-        const [, title, lineup, figure, pitch] = parts;
-        return (
-          `<div class="artist-card">\n${figure}\n<div class="artist-card__body">\n` +
-          `${title}\n${lineup}\n${pitch}\n</div>\n</div>\n`
-        );
-      });
-      return `<div class="artist-card-section">\n${heading}${wrapped}\n</div>`;
+      const tableMatch = body.match(TABLE_WRAP_RE);
+      if (!tableMatch) {
+        return `<div class="artist-card-section">\n${heading}${body}\n</div>`;
+      }
+      const before = body.slice(0, tableMatch.index).trim();
+      const after = body.slice(tableMatch.index + tableMatch[0].length).trim();
+      const rows = parseHtmlTableRows(tableMatch[0]).filter((cells) => !isHeaderRow(cells));
+      const cards = rows
+        .map((cells) => {
+          if (cells.length < 4) return '';
+          const [photo, nameCell, lineupCell, pitchCell] = cells;
+          const figure = tablePhotoToFigure(photo, imageMeta, overrides);
+          const name = stripTags(nameCell);
+          const lineup = tableCellToParagraph(lineupCell);
+          const pitch = tableCellToParagraph(pitchCell);
+          if (!figure || !name || !lineup) return '';
+          return (
+            `<div class="artist-card">\n${figure}\n<div class="artist-card__body">\n` +
+            `<p><strong>${escapeHtml(name)}</strong></p>\n${lineup}\n${pitch}\n</div>\n</div>\n`
+          );
+        })
+        .filter(Boolean)
+        .join('');
+      return (
+        `<div class="artist-card-section">\n${heading}` +
+        `${before ? `\n${before}` : ''}\n${cards}${after ? `\n${after}` : ''}\n</div>`
+      );
     });
   }
   return output;
 }
 
-function stripInlineHtml(html) {
-  return html
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, '\u00a0')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .trim();
-}
+const SCHEDULE_DAY_BLOCK =
+  /<p><strong>([\s\S]*?)<\/strong><\/p>\s*(<div class="table-wrap">\s*<table>[\s\S]*?<\/table>\s*<\/div>)/gi;
 
-/** « 18h00 à 20h00 : Concert 〡Salle » — day title + one paragraph per slot. */
-function parseScheduleSlot(paragraphInner) {
-  const text = stripInlineHtml(paragraphInner);
-  if (!text) return null;
-  const match = text.match(
-    /^(\d{1,2}h\d{2}(?:\s*à\s*\d{1,2}h(?:\d{2})?)?)\s*:\s*(.+?)(?:\s*〡\s*(.+))?$/,
-  );
-  if (!match) return null;
-  return { time: match[1], event: match[2].trim(), place: (match[3] ?? '').trim() };
+function scheduleSlotsFromTable(tableHtml) {
+  const dataRows = parseHtmlTableRows(tableHtml).filter((cells) => !isHeaderRow(cells));
+  const slots = [];
+  for (const cells of dataRows) {
+    if (cells.length >= 4) {
+      slots.push({
+        time: escapeHtml(stripTags(cells[1])),
+        event: escapeHtml(stripTags(cells[2])),
+        place: escapeHtml(stripTags(cells[3])),
+      });
+      continue;
+    }
+    if (cells.length < 3) continue;
+    slots.push({
+      time: escapeHtml(stripTags(cells[0])),
+      event: escapeHtml(stripTags(cells[1])),
+      place: escapeHtml(stripTags(cells[2])),
+    });
+  }
+  return slots;
 }
 
 /**
- * h4 sections whose body is a festival schedule (day headings + time lines).
- * Renders a compact table so the whole block fits on one printed page.
+ * Under configured h4 sections: each day is **Titre** then a table
+ * Horaire | Activité | Lieu (legacy single table with Jour column still supported).
  */
 export function wrapScheduleSections(html, sectionTitles = []) {
   if (!sectionTitles.length) return html;
@@ -252,49 +331,63 @@ export function wrapScheduleSections(html, sectionTitles = []) {
       'i',
     );
     output = output.replace(sectionRe, (match, heading, body) => {
-      const days = [];
-      const chunks = body.trim().split(/(?=<p><strong>)/);
-      for (const chunk of chunks) {
-        if (!chunk.trim()) continue;
-        const dayMatch = chunk.match(/^<p><strong>([\s\S]*?)<\/strong><\/p>/);
-        if (!dayMatch) continue;
-        const dayTitle = stripInlineHtml(dayMatch[1]);
-        const rows = [];
-        for (const paragraph of chunk.slice(dayMatch[0].length).matchAll(/<p>([\s\S]*?)<\/p>/g)) {
-          const slot = parseScheduleSlot(paragraph[1]);
-          if (slot) rows.push(slot);
-        }
-        if (rows.length) days.push({ dayTitle, rows });
-      }
-
-      if (!days.length) {
-        return `<section class="schedule-section">\n${heading}${body}\n</section>`;
-      }
-
-      const dayBlocks = days
-        .map((day) => {
-          const slots = day.rows
-            .map(
-              (row) =>
-                '<tr>' +
-                `<td class="schedule-time">${escapeHtml(row.time)}</td>` +
-                `<td class="schedule-event">${escapeHtml(row.event)}</td>` +
-                `<td class="schedule-place">${escapeHtml(row.place)}</td>` +
-                '</tr>',
-            )
-            .join('\n');
-          return (
-            `<div class="schedule-day">\n` +
-            `<p class="schedule-day__title">${escapeHtml(day.dayTitle)}</p>\n` +
+      const dayBlocks = [];
+      const blockRe = new RegExp(SCHEDULE_DAY_BLOCK.source, 'gi');
+      for (const dayMatch of body.matchAll(blockRe)) {
+        const dayTitle = stripTags(dayMatch[1]);
+        const rows = scheduleSlotsFromTable(dayMatch[2]);
+        if (!rows.length) continue;
+        dayBlocks.push(
+          `<div class="schedule-day">\n` +
+            `<p class="schedule-day__title">${escapeHtml(dayTitle)}</p>\n` +
             '<div class="table-wrap table-wrap--schedule">\n' +
             '<table class="schedule-table">\n<tbody>\n' +
-            slots +
-            '\n</tbody>\n</table>\n</div>\n</div>'
-          );
-        })
-        .join('\n');
+            buildScheduleSlotRows(rows) +
+            '\n</tbody>\n</table>\n</div>\n</div>',
+        );
+      }
 
-      return `<section class="schedule-section">\n${heading}\n${dayBlocks}\n</section>`;
+      if (!dayBlocks.length) {
+        const tableMatch = body.match(TABLE_WRAP_RE);
+        if (!tableMatch) {
+          return `<section class="schedule-section">\n${heading}${body}\n</section>`;
+        }
+        const head = body.slice(0, tableMatch.index).trim();
+        const byDay = new Map();
+        for (const cells of parseHtmlTableRows(tableMatch[0]).filter((c) => !isHeaderRow(c))) {
+          if (cells.length < 4) continue;
+          const day = stripTags(cells[0]);
+          const slot = {
+            time: escapeHtml(stripTags(cells[1])),
+            event: escapeHtml(stripTags(cells[2])),
+            place: escapeHtml(stripTags(cells[3])),
+          };
+          if (!byDay.has(day)) byDay.set(day, []);
+          byDay.get(day).push(slot);
+        }
+        for (const [dayTitle, rows] of byDay.entries()) {
+          dayBlocks.push(
+            `<div class="schedule-day">\n` +
+              `<p class="schedule-day__title">${escapeHtml(dayTitle)}</p>\n` +
+              '<div class="table-wrap table-wrap--schedule">\n' +
+              '<table class="schedule-table">\n<tbody>\n' +
+              buildScheduleSlotRows(rows) +
+              '\n</tbody>\n</table>\n</div>\n</div>',
+          );
+        }
+        if (!dayBlocks.length) {
+          return `<section class="schedule-section">\n${heading}${body}\n</section>`;
+        }
+        return (
+          `<section class="schedule-section">\n${heading}\n${head ? `${head}\n` : ''}${dayBlocks.join('\n')}\n</section>`
+        );
+      }
+
+      const firstDay = body.match(new RegExp(SCHEDULE_DAY_BLOCK.source, 'i'));
+      const head = firstDay?.index ? body.slice(0, firstDay.index).trim() : '';
+      return (
+        `<section class="schedule-section">\n${heading}\n${head ? `${head}\n` : ''}${dayBlocks.join('\n')}\n</section>`
+      );
     });
   }
   return output;
@@ -338,18 +431,19 @@ function escapeHtml(text) {
 export async function renderBody(markdown, config, imageMeta = {}) {
   const MarkdownIt = (await import('markdown-it')).default;
   const md = new MarkdownIt({ html: false, linkify: true, typographer: true }).use(
-    layoutPlugins(
-      imageMeta,
-      config.images?.overrides ?? {},
-      config.source?.skipImageCaptionsMatching ?? [],
-    ),
+    layoutPlugins(imageMeta, config.images?.overrides ?? {}),
   );
 
   const tokens = md.parse(markdown, {});
   const headings = assignHeadingIds(tokens, config.document.tocLevels, config.document.pageBreakOnHeadings ?? []);
 
   const rendered = groupFigureRuns(md.renderer.render(tokens, md.options, {}));
-  let html = wrapArtistCards(rendered, config.document?.artistCardSections ?? []);
+  let html = wrapArtistCardSections(
+    rendered,
+    config.document?.artistCardSections ?? [],
+    imageMeta,
+    config.images?.overrides ?? {},
+  );
   html = wrapScheduleSections(html, config.document?.scheduleSections ?? []);
   return { html, headings };
 }

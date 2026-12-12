@@ -59,8 +59,13 @@ export function findImageRefs(markdown) {
       continue;
     }
 
-    // Band and section intros are authored as a bold line, e.g.
-    // "**Clòsc — Toulouse (Occitanie)**" or "**Trencadit — Sabres (Landes)**".
+    // Artist table rows: | ![…](…) | Groupe | … |
+    if (/^\|.*!\[[^\]]*\]\([^)]+\).*\|/.test(line)) {
+      const cells = line.split('|').map((c) => c.trim()).filter(Boolean);
+      if (cells.length >= 2) {
+        context = cells[1].split('—')[0].trim();
+      }
+    }
     const bold = line.match(/^\*\*([^*]+?)\*\*\s*$/);
     if (bold) {
       context = bold[1].split('—')[0].trim();
