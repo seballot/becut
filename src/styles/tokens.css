@@ -15,8 +15,8 @@
   --accent: var(--indigo);
   --accent-warm: var(--saffron);
 
-  --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --body: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --display: "Raleway", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Raleway", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 
   --measure: 32rem;

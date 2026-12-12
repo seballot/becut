@@ -39,7 +39,10 @@
 html {
   font-family: var(--body);
   font-size: 10.5pt;
-  line-height: 1.55;
+  /* Raleway's x-height is larger than a serif's, so it needs more leading to
+     keep the same perceived density on the page. Past 1.58 a paragraph tip-over
+     leaves a nearly empty page. */
+  line-height: 1.58;
   color: var(--ink);
   background: #e8e6e0;
 }
