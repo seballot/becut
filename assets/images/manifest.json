@@ -1,10 +1,18 @@
 {
   "images": [
     {
+      "slug": "calendrier",
+      "filename": "calendrier.jpg",
+      "alt": "",
+      "width": 1200,
+      "height": 900,
+      "ratio": 1.333,
+      "bytes": 416919
+    },
+    {
       "slug": "cam-leo",
       "filename": "cam-leo.jpg",
       "alt": "CAM\\&LEO",
-      "driveFileId": null,
       "width": 800,
       "height": 533,
       "ratio": 1.501,
@@ -14,37 +22,15 @@
       "slug": "closc",
       "filename": "closc.jpg",
       "alt": "Clòsc",
-      "driveFileId": null,
       "width": 800,
       "height": 600,
       "ratio": 1.333,
       "bytes": 84927
     },
     {
-      "slug": "image-12",
-      "filename": "image-12.jpg",
+      "slug": "coquelicot-de-fogo",
+      "filename": "coquelicot-de-fogo.jpg",
       "alt": "",
-      "driveFileId": null,
-      "width": 1200,
-      "height": 799,
-      "ratio": 1.502,
-      "bytes": 149851
-    },
-    {
-      "slug": "image-2",
-      "filename": "image-2.jpg",
-      "alt": "",
-      "driveFileId": null,
-      "width": 1200,
-      "height": 675,
-      "ratio": 1.778,
-      "bytes": 80729
-    },
-    {
-      "slug": "image-9",
-      "filename": "image-9.jpg",
-      "alt": "",
-      "driveFileId": null,
       "width": 1200,
       "height": 800,
       "ratio": 1.5,
@@ -54,7 +40,6 @@
       "slug": "l-air-inconnu",
       "filename": "l-air-inconnu.jpg",
       "alt": "L'air inconnu",
-      "driveFileId": null,
       "width": 800,
       "height": 450,
       "ratio": 1.778,
@@ -64,17 +49,60 @@
       "slug": "la-fille-au-chapeau",
       "filename": "la-fille-au-chapeau.jpg",
       "alt": "La Fille au Chapeau",
-      "driveFileId": null,
       "width": 682,
       "height": 1024,
       "ratio": 0.666,
       "bytes": 74174
     },
     {
+      "slug": "le-bal-de-l-imprononcable",
+      "filename": "le-bal-de-l-imprononcable.jpg",
+      "alt": "",
+      "width": 1200,
+      "height": 675,
+      "ratio": 1.778,
+      "bytes": 80729
+    },
+    {
+      "slug": "les-rendez-vous-du-becut",
+      "filename": "les-rendez-vous-du-becut.jpg",
+      "alt": "",
+      "width": 1200,
+      "height": 900,
+      "ratio": 1.333,
+      "bytes": 159208
+    },
+    {
+      "slug": "les-rendez-vous-du-becut-2",
+      "filename": "les-rendez-vous-du-becut-2.jpg",
+      "alt": "",
+      "width": 1200,
+      "height": 1600,
+      "ratio": 0.75,
+      "bytes": 184497
+    },
+    {
+      "slug": "les-rendez-vous-du-becut-3",
+      "filename": "les-rendez-vous-du-becut-3.jpg",
+      "alt": "",
+      "width": 1200,
+      "height": 900,
+      "ratio": 1.333,
+      "bytes": 267566
+    },
+    {
+      "slug": "poolidor",
+      "filename": "poolidor.jpg",
+      "alt": "",
+      "width": 1200,
+      "height": 799,
+      "ratio": 1.502,
+      "bytes": 149851
+    },
+    {
       "slug": "songe",
       "filename": "songe.jpg",
       "alt": "Songe",
-      "driveFileId": null,
       "width": 800,
       "height": 296,
       "ratio": 2.703,
@@ -84,7 +112,6 @@
       "slug": "terres-brunes",
       "filename": "terres-brunes.jpg",
       "alt": "Terres Brunes",
-      "driveFileId": null,
       "width": 800,
       "height": 1199,
       "ratio": 0.667,
@@ -93,18 +120,16 @@
     {
       "slug": "trencadit",
       "filename": "trencadit.jpg",
-      "alt": "Trencadit",
-      "driveFileId": null,
-      "width": 300,
-      "height": 200,
-      "ratio": 1.5,
-      "bytes": 13043
+      "alt": "",
+      "width": 860,
+      "height": 573,
+      "ratio": 1.501,
+      "bytes": 61258
     },
     {
       "slug": "visuel-diapositive-1",
       "filename": "visuel-diapositive-1.jpg",
       "alt": "Visuel — diapositive 1",
-      "driveFileId": null,
       "width": 659,
       "height": 619,
       "ratio": 1.065,
@@ -114,7 +139,6 @@
       "slug": "visuel-diapositive-5",
       "filename": "visuel-diapositive-5.jpg",
       "alt": "Visuel — diapositive 5",
-      "driveFileId": null,
       "width": 512,
       "height": 268,
       "ratio": 1.91,
