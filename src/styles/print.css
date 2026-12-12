@@ -28,16 +28,6 @@
     letter-spacing: 0.06em;
     padding-top: 4mm;
   }
-
-  @top-left {
-    content: string(section);
-    font-family: var(--body);
-    font-size: 7.5pt;
-    color: var(--ink-faint);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding-bottom: 4mm;
-  }
 }
 
 /* The cover and the TOC carry no folio, so the first body page is also the
@@ -354,7 +344,6 @@ h2 {
   margin: 0 0 6mm;
   padding-bottom: 3mm;
   border-bottom: 1.5pt solid var(--saffron);
-  string-set: section content(text);
 }
 
 h3 {
@@ -475,6 +464,34 @@ p:has(+ .figure) {
   font-style: italic;
   color: var(--ink-faint);
   text-align: center;
+}
+
+/* A run of consecutive images reads as a series. Each figure grows in
+   proportion to its aspect ratio, so one row shares a single height: widths
+   adapt, nothing is cropped, and portraits stay next to landscapes. */
+.gallery {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 3mm;
+  margin: 5mm 0;
+  break-inside: avoid;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.gallery .figure {
+  /* Overrides the per-image width: the gallery decides the layout. */
+  flex: var(--figure-ratio, 1) 1 0;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.gallery .figure img {
+  width: 100%;
+  height: auto;
+  max-height: 95mm;
+  object-fit: contain;
 }
 
 /* Images without a caption still get the figure box. */

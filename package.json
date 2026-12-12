@@ -11,7 +11,8 @@
     "build": "node src/build.mjs && node src/pdf.mjs",
     "build:html": "node src/build.mjs",
     "fonts": "node scripts/fetch-fonts.mjs",
-    "seed": "node scripts/seed-local.mjs"
+    "seed": "node scripts/seed-local.mjs",
+    "publish-images": "node scripts/publish-images.mjs"
   },
   "dependencies": {
     "markdown-it": "^14.1.0",

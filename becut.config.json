@@ -1,54 +1,33 @@
 {
   "drive": {
     "fileId": "1Fxxz8NSARoqlXvMQaIjABjMfyYijEcoe",
-    "imagesFolderId": null,
-    "credentialsPath": "credentials/service-account.json",
-    "imagesFolderName": "becut-images"
+    "credentialsPath": "credentials/service-account.json"
   },
   "images": {
     "maxWidth": 1200,
     "jpegQuality": 85,
-    "urlWidth": 1200,
+    "publicBaseUrl": "https://raw.githubusercontent.com/seballot/becut/main/assets/images",
     "overrides": {
-      "trencadit": {
-        "width": "38%"
-      },
-      "visuel-diapositive-1": {
-        "width": "70%"
-      }
+      "trencadit": { "width": "38%" },
+      "visuel-diapositive-1": { "width": "70%" }
     }
   },
   "source": {
-    "dropLinesMatching": [
-      "^A faire: rajouter des photos"
-    ],
-    "unescape": [
-      "\\*",
-      "\\!",
-      "\\&",
-      "\\+",
-      "\\-",
-      "\\.",
-      "\\:",
-      "\\="
-    ]
+    "dropLinesMatching": ["^A faire: rajouter des photos"],
+    "unescape": ["\\*", "\\!", "\\&", "\\+", "\\-", "\\.", "\\:", "\\="]
   },
   "document": {
     "title": "Programme d'activité 2027",
     "association": "Ça casse pas quatre pattes à un bécut",
     "year": "2027",
-    "tocLevels": [
-      2,
-      3,
-      4
-    ],
+    "eyebrow": "Association loi 1901 · Haute Lande",
+    "authorsLabel": "Document rédigé par",
+    "tocLevels": [2, 3, 4],
     "pageBreakOnHeadings": [
       "Contexte et genèse",
       "Moyens de réalisation",
       "Budget et politique tarifaire"
-    ],
-    "eyebrow": "Association loi 1901 · Haute Lande",
-    "authorsLabel": "Document rédigé par"
+    ]
   },
   "pdf": {
     "output": "out/becut-programme-2027.pdf",

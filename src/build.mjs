@@ -100,24 +100,13 @@ function renderCover(coverMarkdown, config) {
 /* ---------- Images ---------- */
 
 /**
- * The synced markdown points at public Drive URLs so the document stays
- * readable in Drive. For the PDF the same pixels are read from assets/images,
- * which keeps the build offline and avoids depending on link permissions.
+ * The document references images by absolute URL so Drive can display them.
+ * For the PDF the same pixels are read from assets/images: the build stays
+ * offline and does not depend on the repo being pushed yet.
  */
-function localiseImages(markdown, manifest) {
-  let output = markdown;
-
-  for (const image of manifest.images) {
-    if (!image.driveFileId) continue;
-    const remote = new RegExp(`https://lh3\\.googleusercontent\\.com/d/${image.driveFileId}(=[^)\\s]*)?`, 'g');
-    // Fall back to the remote URL only when the local copy is missing.
-    const local = existsSync(join(paths.root, 'assets', 'images', image.filename))
-      ? `assets/images/${image.filename}`
-      : `https://lh3.googleusercontent.com/d/${image.driveFileId}=w1200`;
-    output = output.replace(remote, local);
-  }
-
-  return output;
+function localiseImages(markdown, config) {
+  const base = config.images.publicBaseUrl.replace(/\/$/, '');
+  return markdown.split(`${base}/`).join('assets/images/');
 }
 
 /* ---------- Build ---------- */
@@ -132,7 +121,7 @@ export async function render() {
   const { images } = await readManifest();
   const imageMeta = Object.fromEntries(images.map((image) => [image.slug, image]));
 
-  const markdown = localiseImages(await readFile(paths.source, 'utf8'), { images });
+  const markdown = localiseImages(await readFile(paths.source, 'utf8'), config);
   const { cover, body } = splitCover(markdown);
   const { html, headings } = await renderBody(removeTocMarker(body), config, imageMeta);
 

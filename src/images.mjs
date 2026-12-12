@@ -6,7 +6,7 @@ import { slugify } from './slug.mjs';
 
 /* ---------- Discovery ---------- */
 
-const DEFINITION = /^\[([^\]]+)\]:\s*<((?:data:image\/[^>]+)|(?:https:\/\/lh3[^>]+))>\s*$/gm;
+const DEFINITION = /^\[([^\]]+)\]:\s*<((?:data:image\/[^>]+)|(?:https?:\/\/[^>]+))>\s*$/;
 const LHD_URL = /https:\/\/lh3\.googleusercontent\.com\/d\/([A-Za-z0-9_-]+)/;
 
 const decodeDataUri = (uri) => {
@@ -23,38 +23,57 @@ function classify(target) {
   if (LHD_URL.test(target)) {
     return { kind: 'lh3', fileId: target.match(LHD_URL)[1] };
   }
+  if (/^https?:\/\//.test(target)) {
+    return { kind: 'remote' };
+  }
   return { kind: 'local' };
 }
 
 /**
  * Every image reference in the document, whether written as a Google Docs
  * reference definition (`[image3]: <data:...>` + `![alt][image3]`) or as a
- * plain inline link (`![alt](data:...)`, `![alt](https://lh3...)`).
+ * plain inline link (`![alt](data:...)`, `![alt](https://...)`).
+ *
+ * Each ref also carries the heading it sits under and the last bold title that
+ * preceded it, so an untitled image can be named meaningfully instead of by an
+ * anonymous counter.
  */
 export function findImageRefs(markdown) {
   const defs = new Map();
-  for (const match of markdown.matchAll(DEFINITION)) {
-    defs.set(match[1], match[2].trim());
+  for (const line of markdown.split('\n')) {
+    const match = line.match(DEFINITION);
+    if (match) defs.set(match[1], match[2].trim());
   }
 
   const refs = [];
+  let section = '';
+  let context = '';
 
-  // Reference-style usages: ![alt][imageN]
-  for (const match of markdown.matchAll(/!\[([^\]]*)\]\[([^\]]+)\]/g)) {
-    const [, alt, name] = match;
-    const target = defs.get(name);
-    if (!target) continue;
-    refs.push({ alt: alt.trim(), raw: match[0], definition: name, target, ...classify(target) });
-  }
-
-  // Inline usages: ![alt](target)
-  for (const match of markdown.matchAll(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
-    const [, alt, target] = match;
-    if (target.startsWith('assets/')) {
-      refs.push({ alt: alt.trim(), raw: match[0], target, kind: 'local' });
+  for (const line of markdown.split('\n')) {
+    const heading = line.match(/^#{1,6}\s+(.+)$/);
+    if (heading) {
+      section = heading[1].replace(/\u00a0/g, ' ').trim();
       continue;
     }
-    refs.push({ alt: alt.trim(), raw: match[0], target, ...classify(target) });
+
+    // Band and section intros are authored as a bold line, e.g.
+    // "**Clòsc — Toulouse (Occitanie)**" or "**Trencadit — Sabres (Landes)**".
+    const bold = line.match(/^\*\*([^*]+?)\*\*\s*$/);
+    if (bold) {
+      context = bold[1].split('—')[0].trim();
+    }
+
+    for (const match of line.matchAll(/!\[([^\]]*)\]\[([^\]]+)\]/g)) {
+      const [, alt, name] = match;
+      const target = defs.get(name);
+      if (!target) continue;
+      refs.push({ alt: alt.trim(), raw: match[0], definition: name, target, section, context, ...classify(target) });
+    }
+
+    for (const match of line.matchAll(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+      const [, alt, target] = match;
+      refs.push({ alt: alt.trim(), raw: match[0], target, section, context, ...classify(target) });
+    }
   }
 
   return refs;
@@ -65,7 +84,7 @@ export function findImageRefs(markdown) {
 /**
  * Recompress a buffer to print resolution. Nothing in this document is
  * transparent, so JPEG is used everywhere: it keeps both the PDF and the
- * Drive payload small.
+ * published payload small.
  */
 export async function compress(buffer, { maxWidth = 1200, jpegQuality = 85 } = {}) {
   const meta = await sharp(buffer).metadata();
@@ -91,8 +110,8 @@ export async function compress(buffer, { maxWidth = 1200, jpegQuality = 85 } = {
 /* ---------- Manifest ---------- */
 
 /**
- * The manifest remembers, per image, its local filename and its Drive id, so
- * repeated syncs never re-upload and a fresh clone can re-download.
+ * The manifest remembers each image's local filename, so the build knows the
+ * geometry of every picture and repeated syncs never re-encode one.
  */
 export async function readManifest() {
   const file = join(paths.assets, 'manifest.json');
@@ -115,19 +134,32 @@ export async function writeManifest(manifest) {
 }
 
 export function upsertImage(manifest, entry) {
-  const index = manifest.images.findIndex(
-    (image) => image.slug === entry.slug || (entry.driveFileId && image.driveFileId === entry.driveFileId),
-  );
+  const index = manifest.images.findIndex((image) => image.slug === entry.slug);
   if (index === -1) manifest.images.push(entry);
   else manifest.images[index] = { ...manifest.images[index], ...entry };
   return manifest.images[index];
 }
 
-export function imageByDriveId(manifest, driveFileId) {
-  return manifest.images.find((image) => image.driveFileId === driveFileId) ?? null;
+/**
+ * Name an image after its caption. Untitled images take the nearest preceding
+ * bold title (a band or a section intro), so adding a photo mid-document never
+ * renumbers the others.
+ */
+export function imageSlug(ref) {
+  if (ref.alt) return slugify(ref.alt, 'image');
+  if (ref.context) return slugify(ref.context, 'image');
+  return slugify(ref.section, 'image') || 'image';
 }
 
-/** Name an image after its caption, falling back to its position. */
-export function imageSlug(alt, position) {
-  return slugify(alt, `image-${position + 1}`);
+/** Disambiguate two untitled images that share a section. */
+export function uniqueSlug(slug, taken) {
+  if (!taken.has(slug)) {
+    taken.add(slug);
+    return slug;
+  }
+  let index = 2;
+  while (taken.has(`${slug}-${index}`)) index += 1;
+  const name = `${slug}-${index}`;
+  taken.add(name);
+  return name;
 }

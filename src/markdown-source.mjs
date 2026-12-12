@@ -94,6 +94,8 @@ export function assignHeadingIds(tokens, levels, breakHeadings = []) {
 /** Renderer tweaks: figures with ratio-driven sizing, wrapped tables. */
 export function layoutPlugins(imageMeta = {}, overrides = {}) {
   return (md) => {
+    // Just the image here: turning it into a <figure> needs the paragraph
+    // context, which is handled once the document is rendered.
     md.renderer.rules.image = (tokens, idx, options, env, self) => {
       const token = tokens[idx];
       const src = token.attrGet('src') ?? '';
@@ -102,12 +104,21 @@ export function layoutPlugins(imageMeta = {}, overrides = {}) {
 
       const { width, className } = imageLayout(imageMeta[name], overrides);
       // The width is a starting point; CSS keeps tall images from spilling.
-      const style = width ? ` style="--figure-width:${width}"` : '';
+      // The ratio lets a gallery share one row at a uniform height.
+      const ratio = imageMeta[name]?.ratio;
+      const style = [
+        width ? `--figure-width:${width}` : '',
+        ratio ? `--figure-ratio:${ratio}` : '',
+      ]
+        .filter(Boolean)
+        .join(';');
+      const styleAttr = style ? ` style="${style}"` : '';
 
       const img = `<img src="${src}" alt="${md.utils.escapeHtml(alt)}" data-image="${name}">`;
       const figureClass = ['figure', className].filter(Boolean).join(' ');
-      if (!alt) return img;
-      return `<figure class="${figureClass}"${style}>${img}<figcaption>${md.utils.escapeHtml(alt)}</figcaption></figure>`;
+      return `<figure class="${figureClass}"${styleAttr}>${img}${
+        alt ? `<figcaption>${md.utils.escapeHtml(alt)}</figcaption>` : ''
+      }</figure>`;
     };
 
     md.renderer.rules.table_open = () => '<div class="table-wrap"><table>';
@@ -130,6 +141,26 @@ export function imageLayout(meta, overrides = {}) {
   if (meta.ratio >= 2.4) return { width: '100%', className: 'figure--panorama' };
 
   return { width: '100%', className: '' };
+}
+
+/**
+ * markdown-it treats an image as inline content, so a lone picture ends up
+ * wrapped in a <p>, and a figure inside a paragraph is invalid HTML. Unwrap it,
+ * then gather consecutive figures: pictures placed next to each other in the
+ * document read as a series, and CSS lays them out side by side.
+ */
+export function groupFigureRuns(html) {
+  const unwrapped = html.replace(/<p>\s*(<figure[\s\S]*?<\/figure>)\s*<\/p>/g, '$1');
+
+  return unwrapped.replace(
+    /((?:<figure class="figure[^"]*"[^>]*>[\s\S]*?<\/figure>\s*){2,})/g,
+    (run) => {
+      const count = (run.match(/<figure/g) ?? []).length;
+      // Each image gets a share of the width, capped at three per row.
+      const columns = Math.min(count, 3);
+      return `<div class="gallery" style="--gallery-columns:${columns}">\n${run.trim()}\n</div>\n`;
+    },
+  );
 }
 
 export function buildTocHtml(headings) {
@@ -162,7 +193,8 @@ export async function renderBody(markdown, config, imageMeta = {}) {
   const tokens = md.parse(markdown, {});
   const headings = assignHeadingIds(tokens, config.document.tocLevels, config.document.pageBreakOnHeadings ?? []);
 
-  return { html: md.renderer.render(tokens, md.options, {}), headings };
+  const html = groupFigureRuns(md.renderer.render(tokens, md.options, {}));
+  return { html, headings };
 }
 
 export async function readLayout(name) {

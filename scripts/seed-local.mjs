@@ -3,12 +3,20 @@ import { join } from 'node:path';
 import { paths } from '../src/config.mjs';
 import { loadConfig } from '../src/config.mjs';
 import { cleanMarkdown } from '../src/markdown-source.mjs';
-import { compress, findImageRefs, imageSlug, readManifest, upsertImage, writeManifest } from '../src/images.mjs';
+import {
+  compress,
+  findImageRefs,
+  imageSlug,
+  readManifest,
+  uniqueSlug,
+  upsertImage,
+  writeManifest,
+} from '../src/images.mjs';
 
 /**
  * Bootstrap content/source.md and assets/images from a markdown export that
- * still contains inline base64 images. Lets the layout be developed before the
- * Drive service account is configured.
+ * still contains inline base64 images. Lets the layout be developed (and a
+ * first import be done) without any Drive credentials.
  */
 const input = process.argv[2];
 if (!input) {
@@ -19,15 +27,17 @@ if (!input) {
 const config = await loadConfig();
 const markdown = await readFile(input, 'utf8');
 const manifest = await readManifest();
+const publicBase = config.images.publicBaseUrl.replace(/\/$/, '');
 
 await mkdir(paths.assets, { recursive: true });
 
+const taken = new Set(manifest.images.map((image) => image.slug));
 let output = markdown;
 
-for (const [position, ref] of findImageRefs(markdown).entries()) {
+for (const ref of findImageRefs(markdown)) {
   if (ref.kind !== 'inline' || !ref.buffer) continue;
 
-  const slug = imageSlug(ref.alt, position);
+  const slug = uniqueSlug(imageSlug(ref), taken);
   const compressed = await compress(ref.buffer, config.images);
   const filename = `${slug}.jpg`;
 
@@ -36,14 +46,15 @@ for (const [position, ref] of findImageRefs(markdown).entries()) {
     slug,
     filename,
     alt: ref.alt,
-    driveFileId: null,
     width: compressed.width,
     height: compressed.height,
     ratio: compressed.ratio,
     bytes: compressed.bytes,
   });
 
-  output = output.split(ref.raw).join(`![${ref.alt}](assets/images/${filename})`);
+  // The stored source uses public URLs, exactly like the Drive document; the
+  // PDF build maps them back to the local copies.
+  output = output.split(ref.raw).join(`![${ref.alt}](${publicBase}/${filename})`);
   console.log(`${slug.padEnd(28)} ${String(compressed.originalWidth).padStart(5)}px -> ${filename}`);
 }
 
@@ -57,3 +68,4 @@ await mkdir(paths.content, { recursive: true });
 await writeFile(paths.source, cleaned, 'utf8');
 
 console.log(`\nÉcrit ${paths.source} (${(Buffer.byteLength(cleaned) / 1024).toFixed(0)} Ko)`);
+console.log('Publie les images avec `npm run publish-images` avant de pousser le markdown dans Drive.');
