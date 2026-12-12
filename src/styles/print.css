@@ -303,6 +303,7 @@ body {
 
 .sheet--body {
   page: main;
+  hyphens: none;
 }
 
 .chapter,
@@ -318,6 +319,15 @@ body {
 /* Level-3 headings listed in the config start a new page, e.g. the budget. */
 .heading--break {
   break-before: page;
+}
+
+/* Saut de page avant chaque ### dans « Le bal de l’imprononçable », sauf à partir de Moyens de réalisation. */
+#le-bal-de-l-imprononcable ~ h3 {
+  break-before: page;
+}
+
+#moyens-de-realisation ~ h3:not(.heading--break) {
+  break-before: auto;
 }
 
 /* Whatever opens a page has no top margin: the page break already separates it
@@ -352,15 +362,43 @@ h3 {
   font-size: 13.5pt;
   font-weight: 600;
   margin: 8mm 0 3mm;
-  color: var(--indigo);
+  color: var(--magenta);
 }
 
 h4 {
-  font-size: 11pt;
-  font-weight: 600;
-  margin: 6mm 0 2mm;
-  color: var(--ink);
+  position: relative;
+  font-size: 11.5pt;
+  font-weight: 700;
+  margin: 7mm 0 2mm;
+  padding-left: 3.5mm;
+  color: var(--indigo-deep);
   letter-spacing: 0.01em;
+}
+
+h4::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.28em;
+  width: 2pt;
+  height: 1em;
+  background: var(--saffron);
+  border-radius: 0.5pt;
+}
+
+h3 + h4,
+h3 + h5,
+h4 + h5 {
+  margin-top: 1.5mm;
+}
+
+h3:has(+ h4),
+h3:has(+ h5) {
+  margin-bottom: 1.5mm;
+}
+
+h4:has(+ h5) {
+  margin-bottom: 1mm;
 }
 
 h5 {
@@ -374,7 +412,6 @@ h5 {
 p {
   margin: 0 0 3.2mm;
   text-align: justify;
-  hyphens: auto;
   orphans: 2;
   widows: 2;
 }
@@ -406,10 +443,16 @@ li::marker {
 
 blockquote {
   margin: 4mm 0;
-  padding: 0 0 0 5mm;
-  border-left: 2pt solid var(--saffron);
+  padding: 5mm;
+  border-radius: 1mm;
   font-style: italic;
+  background-color: #efefef;
   color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+blockquote p {
+  margin: 0;
 }
 
 hr {
@@ -496,11 +539,162 @@ p:has(+ .figure) {
   object-fit: contain;
 }
 
+/* Whole h4 block listed in artistCardSections (e.g. « Groupes au programme »). */
+.artist-card-section {
+  break-after: page;
+}
+
+/* Band listing under « Groupes au programme » (see artistCardSections). */
+.artist-card {
+  display: grid;
+  grid-template-columns: 48mm 1fr;
+  column-gap: 4.5mm;
+  align-items: stretch;
+  margin: 4mm 0 5mm;
+  padding-bottom: 4mm;
+  border-bottom: 0.4pt solid rgba(47, 42, 99, 0.12);
+  break-inside: avoid;
+}
+
+.artist-card:last-of-type {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.artist-card > .figure {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 1mm;
+  text-align: initial;
+  min-height: 0;
+}
+
+.artist-card > .figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.artist-card > .figure figcaption {
+  display: none;
+}
+
+.artist-card__body {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2mm;
+}
+
+.artist-card__body > p {
+  margin: 0;
+  text-align: left;
+}
+
+.artist-card__body > p:first-child {
+  font-family: var(--display);
+  font-size: 10.5pt;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--indigo-deep);
+}
+
+.artist-card__body > p:first-child strong {
+  font-weight: inherit;
+  color: inherit;
+}
+
+.artist-card__body > p:nth-child(2) {
+  font-size: 8.5pt;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.artist-card__body > p:last-child {
+  font-size: 9.25pt;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
 /* Images without a caption still get the figure box. */
 .sheet--body img {
   max-width: 100%;
   max-height: 190mm;
   height: auto;
+}
+
+/* ---------- Festival schedule (see scheduleSections) ---------- */
+
+.schedule-section {
+  break-before: page;
+  break-after: page;
+  break-inside: avoid;
+}
+
+.schedule-section > h4 {
+  margin-top: 0;
+  margin-bottom: 3.5mm;
+}
+
+.schedule-day + .schedule-day {
+  margin-top: 7mm;
+}
+
+.schedule-day__title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 9.25pt;
+  color: var(--magenta);
+  margin: 0 0 1.2mm;
+}
+
+.schedule-day:first-child .schedule-day__title {
+  margin-top: 0;
+}
+
+.table-wrap--schedule {
+  margin: 0;
+}
+
+table.schedule-table {
+  font-size: 8.35pt;
+  line-height: 1.38;
+}
+
+.schedule-table td {
+  padding: 1.65mm 2mm;
+  border-bottom: 0.35pt solid rgba(47, 42, 99, 0.1);
+  vertical-align: top;
+}
+
+.schedule-table .schedule-time {
+  width: 23mm;
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--indigo);
+}
+
+.schedule-table .schedule-place {
+  width: 36mm;
+  font-size: 7.85pt;
+  line-height: 1.25;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.schedule-table tbody tr:nth-child(even) {
+  background: rgba(47, 42, 99, 0.025);
 }
 
 /* ---------- Tables ---------- */
@@ -522,7 +716,7 @@ thead {
 
 th {
   font-family: var(--body);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 8pt;
   letter-spacing: 0.06em;
   text-transform: uppercase;

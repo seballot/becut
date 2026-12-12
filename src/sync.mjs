@@ -13,6 +13,7 @@ import {
   upsertImage,
   writeManifest,
 } from './images.mjs';
+import { publishImages } from './publish-images.mjs';
 
 /* ---------- Download ---------- */
 
@@ -171,17 +172,21 @@ async function main() {
   await writeFile(paths.source, cleaned, 'utf8');
   console.log(`\nÉcrit ${paths.source} (${kb(Buffer.byteLength(cleaned))})`);
 
+  console.log('\nPublication des images…');
+  await publishImages();
+
   if (replacements.size === 0) {
     console.log('Aucune image à externaliser.');
     return;
   }
 
-  console.log('\nÉtapes suivantes :');
-  console.log('  1. npm run publish-images   (pousse les images sur GitHub)');
-  console.log('  2. remplacer le document Drive par content/source.md');
-
   const result = await pushToDrive(fileId, credentialsPath, cleaned);
-  if (result.written) console.log('\nDocument Drive mis à jour automatiquement.');
+
+  if (result.written) {
+    console.log('Document Drive mis à jour automatiquement.');
+  } else {
+    console.log('\nÉtape suivante : remplacer le document Drive par content/source.md');
+  }
 }
 
 main().catch((error) => {

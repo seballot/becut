@@ -9,7 +9,7 @@ async function main() {
   const config = await loadConfig();
   await mkdir(paths.out, { recursive: true });
 
-  const { server, port } = await startPreviewServerOnFreePort();
+  const { server, port } = await startPreviewServerOnFreePort(4321, { dev: false });
   // The bundled Chromium lacks the fonts we vendored only if system ones are
   // missing, so prefer the system binary when it exists.
   const launch = existsSync('/usr/bin/chromium')
@@ -52,6 +52,7 @@ async function main() {
   });
 
   await browser.close();
+  server.__becutCloseDev?.();
   await new Promise((resolve) => server.close(resolve));
 
   const size = statSync(output).size / 1024 / 1024;

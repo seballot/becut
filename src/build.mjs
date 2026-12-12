@@ -6,6 +6,7 @@ import { loadConfig, paths } from './config.mjs';
 import { readManifest } from './images.mjs';
 import {
   buildTocHtml,
+  cleanMarkdown,
   readLayout,
   removeTocMarker,
   renderBody,
@@ -121,7 +122,10 @@ export async function render() {
   const { images } = await readManifest();
   const imageMeta = Object.fromEntries(images.map((image) => [image.slug, image]));
 
-  const markdown = localiseImages(await readFile(paths.source, 'utf8'), config);
+  const markdown = localiseImages(
+    cleanMarkdown(await readFile(paths.source, 'utf8'), config),
+    config,
+  );
   const { cover, body } = splitCover(markdown);
   const { html, headings } = await renderBody(removeTocMarker(body), config, imageMeta);
 

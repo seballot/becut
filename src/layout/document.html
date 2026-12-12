@@ -8,6 +8,60 @@
   <script>
     // The polyfill auto-runs on DOMContentLoaded; `after` is where pagination
     // completion is signalled to the PDF step.
+    history.scrollRestoration = 'manual';
+  window.__becutScrollKey = 'becut:dev-scroll';
+
+  window.__becutRememberScroll = () => {
+    const y = window.scrollY;
+    const pages = [...document.querySelectorAll('.pagedjs_page')];
+    if (!pages.length) {
+      sessionStorage.setItem(window.__becutScrollKey, JSON.stringify({ y }));
+      return;
+    }
+    let pageIndex = 0;
+    for (let i = 0; i < pages.length; i += 1) {
+      const top = pages[i].getBoundingClientRect().top + y;
+      if (top <= y + 1) pageIndex = i;
+    }
+    const pageTop = pages[pageIndex].getBoundingClientRect().top + y;
+    sessionStorage.setItem(
+      window.__becutScrollKey,
+      JSON.stringify({ y, pageIndex, offset: y - pageTop }),
+    );
+  };
+
+  window.__becutRestoreScroll = () => {
+    const raw = sessionStorage.getItem(window.__becutScrollKey);
+    if (!raw) return;
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return;
+    }
+
+    const apply = () => {
+      const pages = document.querySelectorAll('.pagedjs_page');
+      if (pages.length && Number.isInteger(data.pageIndex) && pages[data.pageIndex]) {
+        const page = pages[data.pageIndex];
+        const top = page.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(0, top + (data.offset ?? 0));
+      } else if (Number.isFinite(data.y)) {
+        window.scrollTo(0, data.y);
+      }
+    };
+
+    apply();
+    requestAnimationFrame(apply);
+    for (const ms of [0, 50, 150, 400, 800, 1500]) {
+      setTimeout(apply, ms);
+    }
+    window.addEventListener('load', apply, { once: true });
+    setTimeout(() => sessionStorage.removeItem(window.__becutScrollKey), 1600);
+  };
+
+  window.addEventListener('beforeunload', window.__becutRememberScroll);
+
     window.__becutState = 'pending';
     window.PagedConfig = {
       auto: true,
@@ -16,6 +70,7 @@
         window.__becutState = 'rendered';
         window.__becutPages = pages;
         document.documentElement.dataset.becutPages = String(pages);
+        window.__becutRestoreScroll();
         document.dispatchEvent(new Event('becut:rendered'));
       },
     };

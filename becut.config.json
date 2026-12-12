@@ -9,12 +9,14 @@
     "publicBaseUrl": "https://raw.githubusercontent.com/seballot/becut/main/assets/images",
     "overrides": {
       "trencadit": { "width": "38%" },
-      "visuel-diapositive-1": { "width": "70%" }
+      "visuel-diapositive-1": { "width": "70%" },
+      "visuel-diapositive-5": { "width": "70%" }
     }
   },
   "source": {
     "dropLinesMatching": ["^A faire: rajouter des photos"],
-    "unescape": ["\\*", "\\!", "\\&", "\\+", "\\-", "\\.", "\\:", "\\="]
+    "unescape": ["\\*", "\\!", "\\&", "\\+", "\\-", "\\.", "\\:", "\\="],
+    "skipImageCaptionsMatching": ["^Visuel\\s*[—\\-]\\s*diapositive\\s+\\d+\\s*$"]
   },
   "document": {
     "title": "Programme d'activité 2027",
@@ -22,12 +24,10 @@
     "year": "2027",
     "eyebrow": "Association loi 1901 · Haute Lande",
     "authorsLabel": "Document rédigé par",
-    "tocLevels": [2, 3, 4],
-    "pageBreakOnHeadings": [
-      "Contexte et genèse",
-      "Moyens de réalisation",
-      "Budget et politique tarifaire"
-    ]
+    "tocLevels": [2, 3],
+    "pageBreakOnHeadings": ["Budget et politique tarifaire"],
+    "artistCardSections": ["Groupes au programme"],
+    "scheduleSections": ["Programme prévisionnel"]
   },
   "pdf": {
     "output": "out/becut-programme-2027.pdf",

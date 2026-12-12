@@ -38,7 +38,7 @@ build rewrites those URLs to `assets/images/...` so rendering needs no network.
 ## Commands
 
 ```bash
-npm run sync             # fetch Drive doc, extract/compress new images, rewrite doc
+npm run sync             # fetch Drive doc, extract/compress images, rewrite doc, push images to GitHub
 npm run sync:dry         # same, writes nothing to disk or Drive
 npm run seed <file.md>   # bootstrap from a downloaded export (scripts/seed-local.mjs)
 npm run publish-images   # commit and push assets/images, verify the public URLs
@@ -56,7 +56,8 @@ without looking at rasterised output.
 | File | Role |
 |---|---|
 | `becut.config.json` | Everything tunable: Drive file id, image resolution, public URL base, TOC levels, cover labels. |
-| `src/sync.mjs` | Download → detect image refs → compress → write manifest → rewrite doc. |
+| `src/sync.mjs` | Download → detect image refs → compress → write manifest → rewrite doc → `publishImages`. |
+| `src/publish-images.mjs` | Git commit/push `assets/images`, HEAD check on a sample URL. |
 | `src/images.mjs` | Image discovery, compression, naming, manifest, layout rules. |
 | `src/markdown-source.mjs` | Google Docs cleanup, cover/body split, heading ids, figures, galleries, TOC HTML. |
 | `src/build.mjs` | Cover rendering, template assembly, writing `out/document.html`. |
@@ -150,8 +151,8 @@ Density alone cannot tell these apart, so read the pages.
 
 - `src/md/plugins.mjs` is dead code, superseded by `src/markdown-source.mjs`.
 - `scripts/check-404.mjs` was a one-off debugging helper.
-- `chokidar` is a declared dev dependency but nothing imports it; `npm run dev`
-  has no auto-reload.
+- `npm run dev` watches sources and reloads the browser over SSE; scroll
+  position is restored after Paged.js finishes.
 - `drive.mjs` is unused unless a service account is configured, which it is not.
 
 ## Repository
