@@ -8,3 +8,6 @@ public/paged.polyfill.js
 # Written by sync, regenerated on demand
 content/
 assets/images/manifest.json
+
+# Local safety copies of the Drive document
+backups/

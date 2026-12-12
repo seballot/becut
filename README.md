@@ -27,6 +27,8 @@ npm run build            # out/becut-programme-2027.pdf
 
 `npm run dev` affiche les vraies pages A4 : c'est là qu'on règle la charte, les sauts de page et la taille des images. `npm run build` produit le PDF final (texte sélectionnable, liens cliquables, signets).
 
+> **Le document Drive doit avoir été créé par l'outil.** Le connecteur Google ne peut réécrire que les fichiers qu'il a lui-même créés ; un document créé à la main dans Drive reste en lecture seule (`appNotAuthorizedToFile`). Si un jour l'écriture échoue, recréer un document et mettre à jour `drive.fileId` dans `becut.config.json`.
+
 ## Syntaxe du markdown
 
 Rien de spécifique à apprendre : le document reste du markdown standard, éditable par toute l'équipe.
@@ -73,9 +75,9 @@ Les polices se retéléchargent avec `npm run fonts`.
 
 ## Écriture dans Drive (optionnelle)
 
-Le sync **lit** le document par son URL publique : aucun accès particulier n'est nécessaire. Il produit `content/source.md`, qu'il suffit de coller dans Drive.
+Le sync **lit** le document par son URL publique : aucun accès particulier n'est nécessaire. Il produit `content/source.md`, et si des images en base64 y ont été ajoutées, il les externalise.
 
-Pour automatiser cette dernière étape, un compte de service Google peut écrire à la place :
+Pour que `npm run sync` réécrive aussi le document Drive automatiquement, un compte de service Google est nécessaire (sinon il faut coller `content/source.md` à la main) :
 
 1. [Google Cloud Console](https://console.cloud.google.com/) → créer un projet.
 2. Activer **Google Drive API**.
