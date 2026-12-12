@@ -119,8 +119,8 @@ async function main() {
     }
 
     const slug = uniqueSlug(imageSlug(ref), taken);
-    const filename = `${slug}.jpg`;
-    const compressed = await compress(buffer, config.images);
+    const compressed = await compress(buffer, config.images, { transparent: ref.inCover });
+    const filename = `${slug}.${compressed.extension}`;
 
     pending.push({ filename, compressed });
     upsertImage(manifest, {

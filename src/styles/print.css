@@ -16,7 +16,7 @@
   margin: var(--page-margin-y) var(--page-margin-x);
 }
 
-/* The body is the only place that carries folios and running heads. */
+/* The body is the only place that carries folios. */
 @page main {
   margin: var(--page-margin-y) var(--page-margin-x) 24mm;
 
@@ -33,11 +33,6 @@
 /* The cover and the TOC carry no folio, so the first body page is also the
    first numbered one. Numbering follows the physical PDF page, which keeps the
    folio and the TOC's target-counter() in agreement. */
-@page main:first {
-  @top-left {
-    content: none;
-  }
-}
 
 /* ---------- Root ---------- */
 
@@ -115,9 +110,6 @@ body {
   height: auto;
   margin: 0 auto 10mm;
   display: block;
-  /* The supplied artwork is black-on-white rather than transparent; multiply
-     blends the white square into the paper so only the stamp shows. */
-  mix-blend-mode: multiply;
 }
 
 .cover__eyebrow {

@@ -48,11 +48,14 @@ export function findImageRefs(markdown) {
   const refs = [];
   let section = '';
   let context = '';
+  let inCover = true;
 
   for (const line of markdown.split('\n')) {
     const heading = line.match(/^#{1,6}\s+(.+)$/);
     if (heading) {
       section = heading[1].replace(/\u00a0/g, ' ').trim();
+      // The cover is everything before the first level-2 heading.
+      if (/^##\s/.test(line)) inCover = false;
       continue;
     }
 
@@ -67,12 +70,12 @@ export function findImageRefs(markdown) {
       const [, alt, name] = match;
       const target = defs.get(name);
       if (!target) continue;
-      refs.push({ alt: alt.trim(), raw: match[0], definition: name, target, section, context, ...classify(target) });
+      refs.push({ alt: alt.trim(), raw: match[0], definition: name, target, section, context, inCover, ...classify(target) });
     }
 
     for (const match of line.matchAll(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
       const [, alt, target] = match;
-      refs.push({ alt: alt.trim(), raw: match[0], target, section, context, ...classify(target) });
+      refs.push({ alt: alt.trim(), raw: match[0], target, section, context, inCover, ...classify(target) });
     }
   }
 
@@ -85,18 +88,51 @@ export function findImageRefs(markdown) {
  * Recompress a buffer to print resolution. Nothing in this document is
  * transparent, so JPEG is used everywhere: it keeps both the PDF and the
  * published payload small.
+ *
+ * `transparent` is for the cover logo, which is black artwork on a white
+ * square: the white is keyed out so the mark sits directly on the paper
+ * instead of showing a rectangle.
  */
-export async function compress(buffer, { maxWidth = 1200, jpegQuality = 85 } = {}) {
+export async function compress(buffer, { maxWidth = 1200, jpegQuality = 85 } = {}, { transparent = false } = {}) {
   const meta = await sharp(buffer).metadata();
-  const pipeline = meta.width > maxWidth
-    ? sharp(buffer).resize({ width: maxWidth, withoutEnlargement: true })
-    : sharp(buffer);
+  const resize = (input) =>
+    meta.width > maxWidth ? sharp(input).resize({ width: maxWidth, withoutEnlargement: true }) : sharp(input);
 
-  const output = await pipeline.jpeg({ quality: jpegQuality, mozjpeg: true }).toBuffer();
+  if (transparent) {
+    const { data, info } = await resize(buffer)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    // Near-white pixels become fully transparent; the rest keeps its ink.
+    for (let i = 0; i < data.length; i += 4) {
+      const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+      if (r > 238 && g > 238 && b > 238) data[i + 3] = 0;
+    }
+
+    const output = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+      .png({ compressionLevel: 9 })
+      .toBuffer();
+
+    return {
+      buffer: output,
+      extension: 'png',
+      originalWidth: meta.width,
+      originalHeight: meta.height,
+      width: info.width,
+      height: info.height,
+      ratio: Number((info.width / info.height).toFixed(3)),
+      originalBytes: buffer.length,
+      bytes: output.length,
+    };
+  }
+
+  const output = await resize(buffer).jpeg({ quality: jpegQuality, mozjpeg: true }).toBuffer();
   const outMeta = await sharp(output).metadata();
 
   return {
     buffer: output,
+    extension: 'jpg',
     originalWidth: meta.width,
     originalHeight: meta.height,
     width: outMeta.width,
@@ -143,9 +179,10 @@ export function upsertImage(manifest, entry) {
 /**
  * Name an image after its caption. Untitled images take the nearest preceding
  * bold title (a band or a section intro), so adding a photo mid-document never
- * renumbers the others.
+ * renumbers the others. The cover logo is named explicitly.
  */
 export function imageSlug(ref) {
+  if (ref.inCover) return 'cover-logo';
   if (ref.alt) return slugify(ref.alt, 'image');
   if (ref.context) return slugify(ref.context, 'image');
   return slugify(ref.section, 'image') || 'image';

@@ -38,8 +38,8 @@ for (const ref of findImageRefs(markdown)) {
   if (ref.kind !== 'inline' || !ref.buffer) continue;
 
   const slug = uniqueSlug(imageSlug(ref), taken);
-  const compressed = await compress(ref.buffer, config.images);
-  const filename = `${slug}.jpg`;
+  const compressed = await compress(ref.buffer, config.images, { transparent: ref.inCover });
+  const filename = `${slug}.${compressed.extension}`;
 
   await writeFile(join(paths.assets, filename), compressed.buffer);
   upsertImage(manifest, {
