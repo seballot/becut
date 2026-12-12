@@ -40,6 +40,9 @@
   }
 }
 
+/* The cover and the TOC carry no folio, so the first body page is also the
+   first numbered one. Numbering follows the physical PDF page, which keeps the
+   folio and the TOC's target-counter() in agreement. */
 @page main:first {
   @top-left {
     content: none;
