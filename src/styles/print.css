@@ -317,6 +317,13 @@ body {
   break-before: page;
 }
 
+/* Whatever opens a page has no top margin: the page break already separates it
+   from the section above, so a heading's own 6-8mm margin would only push the
+   block down inside the margin box. Paged.js clones `.sheet--body` into every
+   generated page, so the block that starts a page is always a first child. */
+.sheet--body > :first-child {
+  margin-top: 0;
+}
 h1,
 h2,
 h3,

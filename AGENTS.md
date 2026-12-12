@@ -117,6 +117,9 @@ the TOC numbers silently break if that library stops loading.
   entry instead.
 - Consecutive images in the document are automatically a gallery. A single
   image stays full-width or portrait-narrow.
+- `.sheet--body > :first-child { margin-top: 0 }` looks removable but is not:
+  Paged.js clones `.sheet--body` into every page, so without it a heading that
+  starts a page keeps its own margin and sits ~6mm deep inside the margin box.
 
 ## Verification recipe
 
