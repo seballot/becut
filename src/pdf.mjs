@@ -1,13 +1,14 @@
 import { mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { existsSync, statSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { loadConfig, paths } from './config.mjs';
+import { loadConfig, pdfOutputPath } from './config.mjs';
 import { startPreviewServerOnFreePort } from './server.mjs';
 
 async function main() {
   const config = await loadConfig();
-  await mkdir(paths.out, { recursive: true });
+  const output = pdfOutputPath(config);
+  await mkdir(dirname(output), { recursive: true });
 
   const { server, port } = await startPreviewServerOnFreePort(4321, { dev: false });
   // The bundled Chromium lacks the fonts we vendored only if system ones are
@@ -41,7 +42,6 @@ async function main() {
   const pages = await page.evaluate(() => document.querySelectorAll('.pagedjs_page').length);
   await page.emulateMedia({ media: 'print' });
 
-  const output = join(paths.root, config.pdf.output);
   await page.pdf({
     path: output,
     preferCSSPageSize: true,

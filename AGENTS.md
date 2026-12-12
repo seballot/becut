@@ -28,7 +28,7 @@ Drive markdown ──sync──▶ content/source.md
                    HTML + CSS Paged Media (Paged.js)
                               │
                               ▼
-                  out/becut-programme-2027.pdf
+                  out/Programme d'activité 2027.pdf
 ```
 
 The document that lives in Drive contains **absolute GitHub URLs** for images,
@@ -129,7 +129,7 @@ After any change to layout or images:
 ```bash
 npm run build
 rm -f /tmp/pg/*.png && mkdir -p /tmp/pg
-pdftoppm -r 90 -png out/becut-programme-2027.pdf /tmp/pg/p
+pdftoppm -r 90 -png out/Programme d'activité 2027.pdf /tmp/pg/p
 ```
 
 Then **look at the pages** (`Read` on the PNGs). Automated checks that catch the

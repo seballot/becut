@@ -12,7 +12,7 @@ Drive (source.md)  ──sync──▶  content/source.md
                           HTML + CSS Paged Media (Paged.js)
                                     │
                                     ▼
-                          out/becut-programme-2027.pdf
+                          out/Programme d'activité 2027.pdf
 ```
 
 ## Démarrage
@@ -22,7 +22,7 @@ npm install
 npm run sync             # récupère le document Drive, extrait et compresse les images
 npm run publish-images   # pousse les images sur GitHub (URLs publiques)
 npm run dev              # préview paginée sur http://localhost:4321
-npm run build            # out/becut-programme-2027.pdf
+npm run build            # out/Programme d'activité 2027.pdf
 ```
 
 `npm run dev` affiche les vraies pages A4 : c'est là qu'on règle la charte, les sauts de page et la taille des images. `npm run build` produit le PDF final (texte sélectionnable, liens cliquables, signets).

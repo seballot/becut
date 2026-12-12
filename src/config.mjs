@@ -17,3 +17,16 @@ export const paths = {
   public: join(root, 'public'),
   out: join(root, 'out'),
 };
+
+/** Same basename as the Drive markdown file, with a `.pdf` extension. */
+export function pdfOutputPath(config) {
+  const driveName = config.drive?.fileName;
+  if (driveName) {
+    const stem = driveName.replace(/\.md$/i, '');
+    return join(paths.out, `${stem}.pdf`);
+  }
+  const fallback = config.pdf?.output;
+  if (fallback) return join(root, fallback);
+  const title = config.document?.title ?? 'document';
+  return join(paths.out, `${title}.pdf`);
+}

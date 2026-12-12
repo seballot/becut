@@ -1,6 +1,7 @@
 {
   "drive": {
     "fileId": "1JeZHZVczm00k08HaGjO2FfkSCM8InH0p",
+    "fileName": "Programme d'activité 2027.md",
     "credentialsPath": "credentials/service-account.json"
   },
   "images": {
@@ -44,7 +45,6 @@
     "scheduleSections": ["Programme prévisionnel"]
   },
   "pdf": {
-    "output": "out/becut-programme-2027.pdf",
     "format": "A4",
     "meta": {
       "title": "Programme d'activité 2027",
